@@ -1,0 +1,19 @@
+# 安装：sudo cp deploy/intent-studio.service /etc/systemd/system/
+#       sudo systemctl daemon-reload && sudo systemctl enable --now intent-studio
+# 说明：路径按实际部署目录修改；密钥由 scripts/run-foreground.sh 从 runtime/secrets 读取。
+[Unit]
+Description=Intent Studio workbench
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/intent-studio
+ExecStart=/opt/intent-studio/scripts/run-foreground.sh
+Restart=on-failure
+RestartSec=3
+# 可选覆盖：
+# Environment=PORT=10231
+# Environment=ALLOWED_HOSTS=localhost:10231,studio.example.com
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 安装：cp deploy/com.intent-studio.plist ~/Library/LaunchAgents/
+        launchctl load ~/Library/LaunchAgents/com.intent-studio.plist
+     路径按实际部署目录修改。 -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.intent-studio</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/opt/intent-studio/scripts/run-foreground.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PORT</key><string>10231</string>
+    <key>ALLOWED_HOSTS</key><string>localhost:10231</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>/opt/intent-studio/runtime/logs/launchd.log</string>
+  <key>StandardErrorPath</key><string>/opt/intent-studio/runtime/logs/launchd.err.log</string>
+</dict>
+</plist>

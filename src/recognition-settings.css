@@ -1,0 +1,30 @@
+.recognition-panel.recognition-settings-page{max-width:none;margin-top:0;padding:0;background:transparent;border:0;border-radius:0;color:#322e2f;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif;font-size:16px}
+.recognition-settings-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;gap:18px}
+.recognition-settings-title h1{font-size:27px;letter-spacing:-.4px;font-weight:700;margin:0}
+.recognition-settings-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.recognition-settings-title button.secondary-button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:38px;font-size:13px;padding:10px 14px;background:white;border:1px solid #e2e2e2;border-radius:7px;white-space:nowrap;color:#716e6e;font-family:inherit}
+.recognition-settings-title button.secondary-button:hover{border-color:#d9a3a7;background:#f6f6f6}
+.recognition-settings-title button.primary-button{min-height:38px;font-size:13px;padding:10px 15px;gap:7px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:7px;background:#c9161d;color:white;white-space:nowrap;font-family:inherit;box-shadow:0 2px 4px #c9161d10}
+.recognition-settings-title button.primary-button:hover{background:#373233;box-shadow:0 4px 10px #c9161d20}
+.recognition-settings-card{background:#fff;border:1px solid #e7e7e7;border-radius:10px;padding:22px;margin-bottom:20px;min-width:0}
+.recognition-settings-card-title{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:19px}
+.recognition-settings-card h2{font-size:16px;font-weight:600;margin:0}
+.recognition-settings-columns{display:grid;grid-template-columns:1fr 1fr;gap:16px;min-width:0}
+.recognition-fixed-settings{margin-bottom:20px}
+.recognition-sourced-value{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:0 0 13px;font-size:13px;border-bottom:1px solid #e7e7e7}
+.recognition-sourced-value:last-child{border:0}
+.recognition-sourced-value>div{min-width:0;flex:1}
+.recognition-settings-reference .recognition-sourced-value small{display:block;margin-top:6px;font-size:11px;line-height:1.6;color:#939393;font-weight:400}
+.recognition-sourced-value>strong{display:inline-flex;align-items:center;gap:6px;justify-content:flex-end;line-height:1.7;overflow-wrap:anywhere;font-size:13px;font-weight:500;max-width:62%;text-align:right;flex-shrink:0}
+.recognition-settings-reference .intent-editor-field{display:flex;flex-direction:column;gap:8px;margin-bottom:17px;font-size:13px;min-width:0;color:#4d494a}
+.recognition-settings-reference .intent-field-label>label{display:inline-flex;align-items:center;gap:8px;color:#4d494a;font-size:13px}
+.recognition-settings-reference .intent-editor-field small{color:#9a9a9a;font-size:11px;line-height:normal}
+.recognition-settings-reference .intent-editor-field input,.recognition-settings-reference .intent-editor-field textarea,.recognition-settings-reference .intent-editor-field select{width:100%;border:1px solid #e1e1e1;border-radius:7px;background:#fff;font-family:inherit;font-size:13px;line-height:1.7;padding:9px 11px;color:#423e3f;outline:none;margin:0;box-sizing:border-box}
+.recognition-settings-reference .intent-editor-field input{border-color:#e1e1e1;border-radius:8px;color:#433f40}
+.recognition-settings-reference .intent-editor-field textarea{resize:vertical;min-height:0}
+.recognition-settings-reference .intent-editor-field input:focus,.recognition-settings-reference .intent-editor-field textarea:focus,.recognition-settings-reference .intent-editor-field select:focus{border-color:#d98b90;box-shadow:0 0 0 3px #c9161d0a}
+.recognition-settings-muted{color:#7a8581;font-size:12px}
+.recognition-settings-reference .recognition-settings-muted{margin:0}
+.recognition-settings-extra{margin-top:24px}
+@media(max-width:1350px){.recognition-settings-title h1{font-size:25px}}
+@media(max-width:760px){.recognition-settings-card{padding:18px}.recognition-settings-columns{gap:12px}.recognition-settings-reference .intent-editor-field input,.recognition-settings-reference .intent-editor-field textarea,.recognition-settings-reference .intent-editor-field select{font-size:14px}.recognition-settings-title{gap:12px}.recognition-settings-title button.primary-button{font-size:12px;padding:9px 12px}}

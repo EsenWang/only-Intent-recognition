@@ -1,0 +1,53 @@
+# 意图识别工作台 · 单机部署
+# 用法：
+#   1) docker load -i image/intent-studio-0.1.0-amd64.tar.gz
+#   2) cp .env.example .env 并改 ALLOWED_HOSTS / 密钥
+#   3) mkdir -p secrets && echo "<JEV密钥>" > secrets/jev-api-key
+#   4) docker compose up -d
+name: intent-studio
+
+services:
+  intent-studio:
+    image: ${IMAGE:-intent-studio:0.1.0}
+    container_name: intent-studio
+    restart: unless-stopped
+    stop_grace_period: 30s
+    ports:
+      # 左边的 HOST_PORT 就是浏览器里访问的端口，必须与 .env 里 ALLOWED_HOSTS 的端口一致
+      - "${HOST_PORT:-10231}:10231"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      # 允许的 Host / Origin，等于「浏览器地址栏里的 host:port」，多个用英文逗号分隔，不要带 http://
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:?请在 .env 里设置 ALLOWED_HOSTS，例如 192.0.2.20:10231}
+      # 凭据只在服务端读取，不会进入前端
+      JEV_API_KEY_FILE: /run/secrets/jev-api-key
+      # 登录与凭据托管：容器里默认强制登录；主密钥用于加密托管凭据，换掉会导致已存凭据无法解密
+      AUTH_REQUIRED: ${AUTH_REQUIRED:-1}
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?请在 .env 里设置 ADMIN_PASSWORD（至少 8 位）}
+      CREDENTIAL_MASTER_KEY: ${CREDENTIAL_MASTER_KEY:?缺少 CREDENTIAL_MASTER_KEY，请用打包脚本生成的 .env}
+      CREDENTIAL_ENV_NAMES: ${CREDENTIAL_ENV_NAMES:-WEKNORA_API_KEY,DEEPSEEK_API_KEY}
+      WEKNORA_API_KEY: ${WEKNORA_API_KEY:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    volumes:
+      # 配置、会话、处理任务、回执都在这里；备份直接打包 ./data 即可
+      - ./data:/app/runtime/data
+      - ./secrets/jev-api-key:/run/secrets/jev-api-key:ro
+    # CentOS 7 等老内核 + Docker < 20.10.10：seccomp 会让 glibc 的 clone3 返回 EPERM，
+    # node 建线程失败（uv_thread_create 断言、退出码 139）。这类宿主机必须放开 seccomp。
+    # Docker >= 20.10.10 可以删掉这两行，恢复默认 syscall 过滤。
+    security_opt:
+      - seccomp:unconfined
+    # 需要以非 root 运行且确认 ./data 属主为 1000:1000 时再打开
+    # user: "1000:1000"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:10231/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 6s
+      start_period: 20s
+      retries: 3

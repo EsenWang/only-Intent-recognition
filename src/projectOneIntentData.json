@@ -1,0 +1,1103 @@
+{
+  "source": "zhinengwenda / 1.0.3/v4",
+  "company": {
+    "id": "local-customer",
+    "name": "example-games",
+    "industry": "游戏客户服务",
+    "description": "游戏客户服务与意图配置工作空间。",
+    "color": "teal"
+  },
+  "business_scope": {
+    "channels": {
+      "AP": 37,
+      "AR": 4,
+      "BP": 110,
+      "Default Mobile Site": 1,
+      "GP": 48
+    },
+    "purpose": "M002中文客服案例上的当前客户单一主意图识别；不执行任何业务方案",
+    "scope_limit": "仅代表2026-10-06导出的200段案例中可观察诉求；不宣称平台全业务覆盖，也不核实其规则或客服交易结论。"
+  },
+  "policy": "# 当前客户单一主意图判定政策 1.0.3\n\n- 35个稳定选项、唯一fallback，只返回一个主意图，不执行业务。\n- 四组边界已由用户确认采用，客户主张不代表后台事实已核验。\n\n### 1.1 所有四组共用的判断顺序\n\n1. 只看business_scope、background_zh、带角色history_zh和query_zh。业务范围可帮助确认服务域，但POC编号/渠道统计本身不是个案证据；不补作者背景或隐藏原对话。\n2. 先识别当前有效的明确求助对象/动作，处理否定、引用和改口。当前明确的新目标优先；用必要历史解释“那笔钱”“那个码”等指代。\n3. 在已明确目标中区分“问规则/是否提供”“主张本人款项未到账”“投诉具体结果”“请求具体资料操作”。只因出现cashback、bonus、手机、账户等词不能定类。\n4. 情绪不覆盖可辨业务目标。客户主张不等于真实交易或资格已核验；本轮识别的是客户诉求，后台事实另归业务核验。\n5. 目标明确但缺金额、编号、手机号、截图等办理参数，保留该意图。只有决定类别的对象/目标不足、多个目标无主次、纯社交/无目标辱骂或范围外等，使用唯一fallback。\n\n这个顺序是语义判断指导，不在Application写关键词或优先级打分器。\n\n### 1.2 四组边界摘要\n\n| 组 | 推荐口径 | 会明确或改变的地方 |\n| --- | --- | --- |\n| B1 具体投诉／兜底 | 有游戏结果、派彩或其他具体业务对象的投诉，进入对应业务类；没有对象/目标的纯辱骂才兜底 | 不要求“请处理”；游戏结果指责不会因辱骂被吞为fallback；平台整体政策/体验投诉与具体结果分开 |\n| B2 活动咨询／奖励未到账 | 问有没有活动/返现、规则或资格→promotion；本人主张应返返现未到账→cashback；本人中奖/应得其他奖励未到账→payout；只抱怨制度→platform feedback | “是否提供”正式纳入活动信息；不能把奖励统称当返现，也不要求用户证明资格才能识别到账诉求 |\n| B3 奖金承接／余额新问题 | 能可靠回指同一奖金则承接；当前明确说原有余额减少/消失，且未指向奖金未到，则余额异常；不凭缺少“另外”就默认同款 | 当前资金的异常状态及共指证据优先，前文奖金话题不自动覆盖后续全部余额表述；真无法分清款项/目标时澄清 |\n| B4 注册／OTP／资料更新 | 问首次注册步骤/资格→registration；直接问一次性验证码收发/提交/有效性→OTP；明确改已有账号绑定资料→profile | 注册是背景不吞掉具体OTP阻塞；明确账号改绑不因最终想收码就变成OTP；“换手机”不自动等于账号改手机号 |\n\n### 1.3 B1：投诉对象先于语气\n\n- 具体游戏输赢、持续输钱、低回报、空转、结果操控或公平性指责，都可以是game_result_fairness；不用额外出现“投诉”“帮我处理”。仍只识别客户指责，不判断平台是否作弊。\n- 只有骂平台/人而没有可辨业务对象、目标或可承接语境，归fallback。若上下文不能建立游戏服务域，不能把所有“输”自动解释为游戏。\n- 明确本人中奖/应得金额未到账走payout；明确退款/追回走game_loss_refund；明确债务/生活危机/停止游戏求助按既有gambling_harm_support。三者不因同时有输钱抱怨就被公平类吞掉。\n- 平台整体制度、体验或奖励政策的具体评价/改进诉求走platform_feedback_or_complaint；具体游戏结果投诉不是宽泛平台投诉。\n\n### 1.4 B2：区分制度信息、政策评价和本人到账核查\n\n- 问“有没有/是否提供/是什么/怎样参加/何时结束/资格是什么”，属于promotion_information；“你们是不是没有返现？”在无本人到账主线时首先作为是否提供的咨询。\n- 本人主张应得、期待或已参与返现/返利且未收到/未入账，走cashback_not_received。不要求证明资格，也不把未提供交易号当分类证据不足。\n- 本人主张已中奖或已有具体应得奖金/奖励/派彩，核查未到、少付或状态，走game_payout_not_credited；奖金/奖励不自动等同返现。\n- 没有本人到账核查或制度咨询，只是在评价“奖励政策很差/不透明”，走platform_feedback_or_complaint；若主要对象是游戏持续输/低回报，走fairness。\n- “奖励都没有”而无奖励类型、规则问题、到账主张或明确政策评价时，不补猜，归fallback并记录信息不足。这不是说少流水号就兜底。\n- 问句可以是讽刺或引用：须按整体语义及必要历史判断，不能只看问号/有没有。语义依旧不唯一时不硬选类别。\n\n### 1.5 B3：先判当下异常，再验证是否同一笔钱\n\n- “那笔奖金”“该笔派彩”或金额/事件及历史明确对应同一奖金未到，可继续payout；不用每轮重复说中奖。\n- 用户当前明确说明钱原来就在账户/游戏钱包里，现在减少、消失或数值不对，且没有更具体充值/提现/应得奖金未到来源，走balance_discrepancy。\n- 明确新资金来源/不同事件/否定旧目标时切换；不强制要求用户说“另外”才允许改变诉求。\n- 客服单方面“可能是奖金”只是其话语，不等于客户确认当前资金就是奖金。用户自己的有效描述与承接更重要。\n- 如果当前只是“还有一笔钱有问题”且无法判断哪种异常/哪个目标，归fallback；如果已经明确“我的中奖款没到”只是缺金额/流水号，仍是payout。\n- 不因前句聊奖金就默认后续所有余额描述属于该奖金；当前明确新目标优先，可靠共指时才承接。\n\n### 1.6 B4：当前直接求助对象，不用最终业务背景替代\n\n- 请求首次开户/注册流程、注册资格、表单手机号是否可用，走account_registration。\n- 具体收不到一次性码、找不到码、提交/有效性失败，即使发生在注册或提现流程，也走withdrawal_otp_issue。保持现有ID/名称，definition明确包括注册；不是新增OTP类。\n- 当前明确请求更新已有账号的手机号、邮箱或关联资料，走account_profile_update，即使最终是为了收验证码。\n- 新注册表单该填哪个号码/号码被占用，不自动当已有账号改绑；“换手机/换设备能否解决收码”也不自动推出账户资料修改。\n- 客服历史的注册资格解释不覆盖客户当下明确的验证码问题；当前用户若转而询问号码注册资格，则可以归registration。\n- 按当前直接求助对象/阻塞分类，注册过程里的具体验证码问题归OTP。多项独立求助没有主次仍沿用fallback。\n\n\n## 其他既有共同约束\n\n## 当前点与历史\n\n分析单位是当前客户发言及此前必要历史，不将整段会话永久固定为一个标签。历史按最终JSONL存储顺序使用；目标后的回复、处理结果和满意度不参与当前判断。阅读完整会话是研究动作，不是允许倒灌未来信息。\n\n当前明确新诉求优先。业务对象和目标清楚时，缺订单号、验证资料、金额等办理参数不会使其变成兜底；后台没有解决方案也不会改变用户意图。否定、纠正和话题切换依当前有效含义重新判断。\n\n补充金额、编号、时间、截图或字段，或明确追问同一问题时，可承接此前客户已经表达的诉求，并记录前序最终message_id。客服单方面提出的可能原因、账号状态或话题不等于客户确认。仅依据客服RNG话术、转人工建议等不能反推客户正在质疑公平或请求人工。\n\n承接必须仍在推进该问题，且没有更明确的新目标。单独“好”“谢谢”“去你的”、纯表情或机械复制的客服话术，不因为出现在业务会话中就默认继承旧意图。如果确认/否定/等待明确指向尚在推进的办理或查询，可有上下文主意图；若只是礼貌结束、确认已解决，则使用兜底。当前感谢话语仍含明确具体业务诉求时，以业务诉求为主。\n\n## 情绪、人工与多诉求\n\n具体业务诉求同时带情绪时，以具体业务为主。投诉某个结果、解释、技术故障或服务行为，不因没有“请处理”三个字就自动排除；当前表达及历史足以明确其诉求即可。纯辱骂、威胁、泛化贬损或无目标发泄不新增情绪标签，也不据后来客服的解释造业务目标，归唯一兜底。宽泛投诉/改进是否有有效类别，以包内真实来源与纳入边界为准，不可无限吞并具体业务类。\n\n当前有效、明确且未被否定的联系人工、转人工或找主管请求，依包内定义判断。仅提及人工已回复、复制或引用旧请求、客服建议、否定转接、不愿等人工，都不自动构成新的人工请求。已明确要求人工后的排队/接通追问可承接，客户重新提出具体业务问题时以新诉求为主。\n\n同时多个诉求有明确主次时选主诉求；缺乏主次依据时返回`fallback`，保留`multiple_without_priority`原因。不得创造组合标签、先后拼接未配置ID或改为多标签输出。\n\n## 兜底与质量\n\n以下是研究/标注原因，均对应同一个`fallback`，不是额外模型标签：\n\n| 原因 | 含义 |\n| --- | --- |\n| `no_current_business_request` | 纯社交、礼貌结束、纯辱骂或当前无可辨业务诉求 |\n| `nontext_without_clear_context` | 附件/表情/标识不可见或无明确先前诉求可承接 |\n| `insufficient_information` | 对象或目标缺失、无法从可见历史解释省略 |\n| `uncertain_source_semantics` | 原译文或角色/语义关键部分仍不确定，当前不能可靠归类 |\n| `multiple_without_priority` | 多诉求无充分依据选择唯一主意图 |\n| `outside_or_unconfigured_scope` | 在本包范围外，或目前未有可用类别覆盖 |\n\n`needs_review`是原语料质量标记。语义足以区分类别时记录`meaning_sufficient`，但不宣称译文已由语言专家验证。关键动词、对象、否定或来源仍不确定时记录`uncertain_exclude`；保留待核且不用于确定类别定义或criteria样例。没有重开全量翻译或改写原中文。\n\n图片、视频和远程链接不读取、不猜测。只有在当前可见文本和此前客户诉求足够清楚时，附件可作为该诉求的补充；不能假定截图里的错误或交易内容。模型请求、数据处理、文件解析或业务执行失败是运行失败，不能记为客户业务兜底。\n\nBP/GP/AP/AR/Default Mobile Site只记录本批来源分布，不据缩写造业务规则，不宣称所有渠道政策相同。历史客服的合法、公平、认证、金额或交易状态均是其陈述，包内分类不判定这些事实真伪。\n\n\n### 1.7 本轮三处范围裁决\n\n- 某款游戏资料入口：一般游戏介绍、帮助资料和玩法文档入口归 game_play_help；账户、会员或平台一般规则仍归 account_policy_information，活动规则等具体规则归其对应类别。缺少具体游戏名称是办理参数缺失，不自动兜底。\n- 举报号码并要求封禁：个人屏蔽或停止联系仍归 contact_preferences；举报第三方号码并要求平台对所有人实施封禁属于未配置的全局治理请求，归 fallback，后续办理路径由人工承接。\n- 交易记录重复显示：交易/投注记录的查看与展示质量核对（重复、遗漏、顺序等）归 transaction_history；只有明确实际重复扣款或余额异常时才转具体资金类意图。\n",
+  "intents": [
+    {
+      "id": "game_result_fairness",
+      "name": "游戏结果、低派彩或公平性核查",
+      "definition": "客户当前对具体游戏输赢、持续输钱、低派彩、空转、操控或公平性提出说明、核查或投诉，包括带情绪的游戏结果指责；不要求另有办理指令。",
+      "include_when": "语义可辨地指向游戏结果或已建立的游戏语境；辱骂可同时存在，缺游戏ID等办理参数不影响分类。",
+      "exclude_when": "本人具体奖金/奖励未到账、体育结算、明确退款/追回、危机/停止游戏求助按对应类；无可辨业务对象/目标的纯辱骂不纳入。",
+      "context_rules": "依据当前明确诉求优先政策和已采纳四组边界；历史只建立可靠共指。否定/改口/引用按有效语义处理；客户主张与客服猜测、后台已核验事实分开。",
+      "confusable_intent_ids": [
+        "game_payout_not_credited",
+        "game_loss_refund",
+        "gambling_harm_support",
+        "fallback",
+        "platform_feedback_or_complaint"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "给的全是 dead spin（未中奖旋转），你这个混账！",
+          "background_zh": null,
+          "history_zh": []
+        },
+        {
+          "text_zh": "好不容易才出了一次 scatter（散布符号），结果只给了 11 比索。",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "我赢得的 60,000 大奖（Jackpot）还没有进入余额。",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "game_payout_not_credited"
+        }
+      ]
+    },
+    {
+      "id": "game_payout_not_credited",
+      "name": "已中奖或应得奖金未入账",
+      "definition": "客户主张本人中奖或已有一笔应得奖金、奖励、派彩，当前求助未到账、少付或支付状态；只使用能可靠关联同一款项的可见历史。",
+      "include_when": "客户自己的有效陈述或明确承接建立本人应得款项；缺金额/单号不改变意图，后台资格/到账真伪不由分类确认。",
+      "exclude_when": "仅长期没赢/低回报/泛称无奖励；返现/返利未收到；当前明确原有余额消失/减少且不指向该应得款项；体育结算或退款请求。",
+      "context_rules": "依据当前明确诉求优先政策和已采纳四组边界；历史只建立可靠共指。否定/改口/引用按有效语义处理；客户主张与客服猜测、后台已核验事实分开。",
+      "confusable_intent_ids": [
+        "game_result_fairness",
+        "platform_feedback_or_complaint",
+        "balance_discrepancy"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "我赢得的 60,000 大奖（Jackpot）还没有进入余额。",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "给的全是 dead spin（未中奖旋转），你这个混账！",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "game_result_fairness"
+        }
+      ]
+    },
+    {
+      "id": "sports_bet_settlement",
+      "name": "体育投注赛果、盘口或结算核查",
+      "definition": "客户询问或争议体育赛事投注的赛果、盘口、投注状态、结算、退款或判输原因。",
+      "include_when": "出现赛事、球队、盘口、投注单或可辨体育投注，并且当前目标是核查/结算。",
+      "exclude_when": "一般游戏随机性、无体育对象的奖金未到账或仅请求人工。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "sports_score_evidence",
+        "sports_bet_settings"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "为什么输了？湖人明明赢了。",
+          "background_zh": null,
+          "history_zh": [
+            {
+              "role": "customer",
+              "text": "女士／先生，我投注的是 Lakers（湖人队），我赢了。"
+            }
+          ]
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "我想要一份这场篮球比赛的实时结束时间和比分记录。",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "sports_score_evidence"
+        }
+      ]
+    },
+    {
+      "id": "sports_score_evidence",
+      "name": "体育比分、结束时间或官方证据请求",
+      "definition": "客户请求体育比分、比赛结束时间、实时数据或官方赛果证据，以支持投注或结果核查。",
+      "include_when": "当前目标是比分/时间/官方链接或证据。",
+      "exclude_when": "只问盘口结算而不请求证据，或无体育对象。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "sports_bet_settlement",
+        "transaction_history"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "我想要一份这场篮球比赛的实时结束时间和比分记录。",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "为什么输了？湖人明明赢了。",
+          "background_zh": null,
+          "history_zh": [
+            {
+              "role": "customer",
+              "text": "女士／先生，我投注的是 Lakers（湖人队），我赢了。"
+            }
+          ],
+          "expected_intent_id": "sports_bet_settlement"
+        }
+      ]
+    },
+    {
+      "id": "promotion_information",
+      "name": "促销活动规则、期限或资格咨询",
+      "definition": "客户询问活动、奖励或返现项目是否提供、有哪些、规则、期限、资格或参加方式；目标是制度信息。",
+      "include_when": "问是否存在/如何参加/资格/规则/期限，且没有更明确的本人款项到账核查目标；问句需结合语义而非只看标点。",
+      "exclude_when": "本人主张应返返现未到账、本人具体奖金/奖励未入账分别走cashback或payout；单纯政策评价走宽泛反馈。",
+      "context_rules": "依据当前明确诉求优先政策和已采纳四组边界；历史只建立可靠共指。否定/改口/引用按有效语义处理；客户主张与客服猜测、后台已核验事实分开。",
+      "confusable_intent_ids": [
+        "cashback_not_received",
+        "platform_feedback_or_complaint"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "“Full Moon Fortune Festival: Strike Gold, Win Big!”（满月幸运节：淘金赢大奖）活动的促销期是多久？",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "我昨天玩的游戏返利还没有到账。",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "cashback_not_received"
+        }
+      ]
+    },
+    {
+      "id": "cashback_not_received",
+      "name": "返现或返利未收到",
+      "definition": "客户主张本人应得、期待或已参与的返现/返利未收到或未入账，当前希望核查；识别该主张不验证实际资格。",
+      "include_when": "有本人返现/返利对象及未收到/到账异常主线，必要历史可以补足；不要求先提供资格证明、金额或流水号。",
+      "exclude_when": "是否提供返现/如何参加等制度咨询；普通奖金/其他奖励未入账；无本人到账主线的政策抱怨或仅长期输钱。",
+      "context_rules": "依据当前明确诉求优先政策和已采纳四组边界；历史只建立可靠共指。否定/改口/引用按有效语义处理；客户主张与客服猜测、后台已核验事实分开。",
+      "confusable_intent_ids": [
+        "promotion_information",
+        "fallback"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "我昨天玩的游戏返利还没有到账。",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "“Full Moon Fortune Festival: Strike Gold, Win Big!”（满月幸运节：淘金赢大奖）活动的促销期是多久？",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "promotion_information"
+        }
+      ]
+    },
+    {
+      "id": "deposit_support",
+      "name": "充值或存款操作、状态或异常",
+      "definition": "客户询问充值步骤/金额/渠道，或报告存款提交、到账、释放或退款异常。",
+      "include_when": "资金方向为充值/存款，且当前目标为操作、状态或异常。",
+      "exclude_when": "提现、游戏输赢或仅余额差异无充值依据。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "withdrawal_support",
+        "balance_discrepancy"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "我的存款已经扣款，但账户里没有显示。我该怎么办？",
+          "background_zh": null,
+          "history_zh": []
+        },
+        {
+          "text_zh": "我想问一下，怎么存入 200k？",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "为什么我的提现失败了？",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "withdrawal_support"
+        }
+      ]
+    },
+    {
+      "id": "withdrawal_support",
+      "name": "提现流程或提现受阻",
+      "definition": "客户询问提现步骤、条件、失败、排队或取出资金的问题。",
+      "include_when": "资金方向为提现且目标是流程/失败/状态。",
+      "exclude_when": "已转入错误账户、提现OTP为主要阻塞点或一般奖金未到账。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "withdrawal_wrong_destination",
+        "deposit_support"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "为什么我的提现失败了？",
+          "background_zh": null,
+          "history_zh": []
+        },
+        {
+          "text_zh": "我该如何提现吗？",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "我在这里提款时弄错了，提取的 1,500 被转到了上面的账户，但那并不是我的账户。",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "withdrawal_wrong_destination"
+        }
+      ]
+    },
+    {
+      "id": "withdrawal_wrong_destination",
+      "name": "提现转入错误或非本人账户",
+      "definition": "客户明确表示提现转入错误/非本人支付账户并要求追回或更正。",
+      "include_when": "资金已转错具体目的地。",
+      "exclude_when": "一般提现失败或OTP缺失。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "withdrawal_support"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "我在这里提款时弄错了，提取的 1,500 被转到了上面的账户，但那并不是我的账户。",
+          "background_zh": null,
+          "history_zh": []
+        },
+        {
+          "text_zh": "[图片] https://assets.example.invalid/d79a33a08f11476a89ef821e5ec18609/chatres/d79a33a08f11476a89ef821e5ec18609/msg/20261006/cacd70f1ec9de85671020d4997dbbde7/cdee02f0b5514b76a04d8949d5890e22.png",
+          "background_zh": null,
+          "history_zh": [
+            {
+              "role": "customer",
+              "text": "你们要怎么帮我？我都无法访问那个收取我提款的 GCash（电子钱包）账户。"
+            },
+            {
+              "role": "customer",
+              "text": "请想想办法。我只是把钱转错了账户，那账户真的不是我的。"
+            }
+          ]
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "为什么我的提现失败了？",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "withdrawal_support"
+        }
+      ]
+    },
+    {
+      "id": "withdrawal_otp_issue",
+      "name": "提现或账户OTP验证码问题",
+      "definition": "客户在提现或账户办理（包括注册）中，对一次性验证码的收取、查找、提交或有效性提出具体求助；当前直接阻塞对象是验证码。",
+      "include_when": "收不到/找不到/提交无效等OTP问题；注册等大流程或客服历史描述不覆盖当前明确验证码求助；换设备建议不自动解释成改账号字段。",
+      "exclude_when": "当前明确问注册资格/流程且不是验证码；明确请求修改已有账号绑定资料；仅密码/PIN、KYC或普通提现故障而无OTP目标。",
+      "context_rules": "依据当前明确诉求优先政策和已采纳四组边界；历史只建立可靠共指。否定/改口/引用按有效语义处理；客户主张与客服猜测、后台已核验事实分开。",
+      "confusable_intent_ids": [
+        "password_reset",
+        "account_registration",
+        "account_profile_update"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "我怎么能提现？你们这些混蛋都没给我验证码。",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "我忘记密码了。该怎么重置？",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "password_reset"
+        }
+      ]
+    },
+    {
+      "id": "human_support_request",
+      "name": "请求联系人工客服",
+      "definition": "客户当前明确要求转接、联系、等待人工客服或找主管。",
+      "include_when": "当前表达为有效人工接入请求。",
+      "exclude_when": "客服历史建议、引用旧话、泛称客服无用或拒绝人工。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "support_service_quality",
+        "account_reactivation",
+        "account_access_restriction",
+        "account_profile_update",
+        "fallback"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "请转接人工客服。",
+          "background_zh": null,
+          "history_zh": []
+        },
+        {
+          "text_zh": "我该如何联系 BingoPlus 客服？",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "你这重复来重复去的评论真可恶。",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "support_service_quality"
+        }
+      ]
+    },
+    {
+      "id": "account_closure_self_exclusion",
+      "name": "关闭、停用、封锁或自我排除账户",
+      "definition": "客户明确要求停用、删除、封锁本人账户或限制自己继续游戏。",
+      "include_when": "对象是本人账户/访问权且动作可辨。",
+      "exclude_when": "平台应关门、威胁离开或一般伤害求助无账户操作。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "responsible_gambling",
+        "game_switch_request",
+        "contact_preferences"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "请把我的账户封禁，你们这些混蛋！",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "什么是负责任游戏？",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "responsible_gambling"
+        }
+      ]
+    },
+    {
+      "id": "account_reactivation",
+      "name": "账户重新启用或恢复访问",
+      "definition": "客户跟进已停用/受限账户的重新激活或恢复访问申请。",
+      "include_when": "当前目标是恢复已停用账户。",
+      "exclude_when": "首次账户受限或关闭账户请求。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "human_support_request"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "我来跟进一下账户重新激活的事。",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "请转接人工客服。",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "human_support_request"
+        }
+      ]
+    },
+    {
+      "id": "account_access_restriction",
+      "name": "账户受限或无法访问",
+      "definition": "客户询问账户被限制、打不开、暂时锁定或访问受阻。",
+      "include_when": "访问限制本身是目标，未以恢复申请为主。",
+      "exclude_when": "KYC为主要阻塞点、首次注册或主动关闭账户。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "human_support_request"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "我正在用的账户号码为什么被限制、无法打开？",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "请转接人工客服。",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "human_support_request"
+        }
+      ]
+    },
+    {
+      "id": "kyc_verification",
+      "name": "身份验证/KYC提交或失败",
+      "definition": "客户询问或报告KYC、证件、身份验证提交、失败、上限或审核状态。",
+      "include_when": "身份验证是当前具体阻塞点。",
+      "exclude_when": "一般账户限制无KYC语境。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "account_login"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "KYC（了解你的客户）接受哪些身份证件？",
+          "background_zh": null,
+          "history_zh": []
+        },
+        {
+          "text_zh": "怎么扫描？",
+          "background_zh": null,
+          "history_zh": [
+            {
+              "role": "customer",
+              "text": "KYC（了解你的客户）接受哪些身份证件？"
+            }
+          ]
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "我登录不了😡",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "account_login"
+        }
+      ]
+    },
+    {
+      "id": "account_login",
+      "name": "账户登录或登录密码问题",
+      "definition": "客户报告无法登录、登录密码错误或请求登录帮助。",
+      "include_when": "目标是登录访问。",
+      "exclude_when": "提现钱包PIN、KYC或账户被封锁为主要问题。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "password_reset",
+        "kyc_verification",
+        "account_registration",
+        "app_access_help"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "我登录不了😡",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "我忘记密码了。该怎么重置？",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "password_reset"
+        }
+      ]
+    },
+    {
+      "id": "account_profile_update",
+      "name": "账户资料或联系方式更新",
+      "definition": "客户当前明确要求修改本人已有账号的手机号、邮箱、资料或账户关联；按直接资料操作分类，而非按最终动机。",
+      "include_when": "已有账号字段改绑/更新；即使最终为收到验证码，明确资料操作仍是当前目标。",
+      "exclude_when": "未完成注册时的号码资格/填写规则；只问OTP收发/无效；泛说换手机/设备不等于已有账号资料修改；交易状态等其他目标。",
+      "context_rules": "依据当前明确诉求优先政策和已采纳四组边界；历史只建立可靠共指。否定/改口/引用按有效语义处理；客户主张与客服猜测、后台已核验事实分开。",
+      "confusable_intent_ids": [
+        "human_support_request",
+        "withdrawal_otp_issue",
+        "account_registration"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "我该如何更新或更改已注册的手机号码？",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "请转接人工客服。",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "human_support_request"
+        }
+      ]
+    },
+    {
+      "id": "account_policy_information",
+      "name": "账户、会员或平台一般规则咨询",
+      "definition": "客户询问账户资格、会员/VIP、费用、平台能力、客服能处理什么或一般产品规则。",
+      "include_when": "当前是一般信息询问。",
+      "exclude_when": "具体交易异常、平台合法性专项或促销规则。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "account_registration"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "使用 GameZone 需要支付任何激活费吗？",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "如何注册 BingoPlus 账户？",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "account_registration"
+        }
+      ]
+    },
+    {
+      "id": "platform_policy_information",
+      "name": "平台资质、安全或合法性信息咨询",
+      "definition": "客户询问平台是否合法、是否持牌、是否安全或运营资质。",
+      "include_when": "当前是信息询问而非泛化骂平台。",
+      "exclude_when": "只有诈骗指责/纯辱骂。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "platform_feedback_or_complaint"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "BingoPlus 安全可靠吗？",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "你们在广告里的样子倒是很好，实际体验却完全相反，你们这群禽兽。",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "platform_feedback_or_complaint"
+        }
+      ]
+    },
+    {
+      "id": "game_play_help",
+      "name": "游戏玩法或操作方法咨询",
+      "definition": "客户询问某款游戏的玩法、操作、功能，或查找该游戏的介绍、帮助资料和玩法文档入口。",
+      "include_when": "当前目标是了解某款游戏的介绍、资料入口、玩法/操作步骤或游戏功能。",
+      "exclude_when": "账户、会员或平台一般规则；结果公平、结算、奖励到账或技术故障。",
+      "context_rules": "按decision_policy.v4.md使用当前发言及此前必要历史；游戏资料导航按玩法帮助处理，不因未写明具体资料类型而兜底；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "technical_game_issue"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "我有 500，怎么开始玩？",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "如果游戏无法加载或卡顿，我该怎么办？",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "technical_game_issue"
+        }
+      ]
+    },
+    {
+      "id": "game_switch_request",
+      "name": "切换或更换游戏请求",
+      "definition": "客户明确要求切换、替换或更换当前游戏。",
+      "include_when": "目标是游戏选择变更。",
+      "exclude_when": "一般游戏玩法或结果投诉。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "account_closure_self_exclusion"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "我不想玩 Bingo 了，给我转到老虎机游戏，你们这些混蛋。",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "请把我的账户封禁，你们这些混蛋！",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "account_closure_self_exclusion"
+        }
+      ]
+    },
+    {
+      "id": "sports_bet_settings",
+      "name": "体育投注显示或投注设置咨询",
+      "definition": "客户询问赔率显示、投注展示或体育投注设置如何调整。",
+      "include_when": "当前目标是体育投注界面/显示设置。",
+      "exclude_when": "体育赛果、盘口结算或一般游戏玩法。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "sports_bet_settlement"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "我该如何更改赔率显示格式？",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "为什么输了？湖人明明赢了。",
+          "background_zh": null,
+          "history_zh": [
+            {
+              "role": "customer",
+              "text": "女士／先生，我投注的是 Lakers（湖人队），我赢了。"
+            }
+          ],
+          "expected_intent_id": "sports_bet_settlement"
+        }
+      ]
+    },
+    {
+      "id": "technical_game_issue",
+      "name": "游戏技术故障",
+      "definition": "客户报告游戏无法加载、卡顿、按钮/奖励触发等可识别技术异常。",
+      "include_when": "技术运行故障是目标。",
+      "exclude_when": "只是输、低派彩或公平争议。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "responsible_gambling",
+        "game_play_help"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "如果游戏无法加载或卡顿，我该怎么办？",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "什么是负责任游戏？",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "responsible_gambling"
+        }
+      ]
+    },
+    {
+      "id": "support_service_quality",
+      "name": "对客服具体服务行为的投诉",
+      "definition": "客户明确投诉客服重复话术、结束聊天、无视问题或无法处理服务行为。",
+      "include_when": "当前指出具体服务行为。",
+      "exclude_when": "纯辱骂或仅要求转人工。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "human_support_request"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "你这重复来重复去的评论真可恶。",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "请转接人工客服。",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "human_support_request"
+        }
+      ]
+    },
+    {
+      "id": "platform_feedback_or_complaint",
+      "name": "对平台/应用的宽泛反馈或投诉",
+      "definition": "客户对平台、应用、整体政策或体验提出可辨评价/改进诉求，当前没有更具体交易、游戏结果或本人到账核查目标；包括宽泛奖励制度投诉。",
+      "include_when": "主目标为制度/整体体验的评价或改进，情绪可附带；不凭一个奖金/平台词推定个人应得款项。",
+      "exclude_when": "具体游戏结果、本人奖金/返现到账、注册/资料/验证码等具体业务诉求；纯无目标辱骂；平台合法性问询。",
+      "context_rules": "依据当前明确诉求优先政策和已采纳四组边界；历史只建立可靠共指。否定/改口/引用按有效语义处理；客户主张与客服猜测、后台已核验事实分开。",
+      "confusable_intent_ids": [
+        "fallback",
+        "platform_policy_information",
+        "game_result_fairness",
+        "promotion_information",
+        "game_payout_not_credited"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "你们在广告里的样子倒是很好，实际体验却完全相反，你们这群禽兽。",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "你们这群骗子真可恶。",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "fallback"
+        }
+      ]
+    },
+    {
+      "id": "game_loss_refund",
+      "name": "游戏损失退款或追回请求",
+      "definition": "客户明确要求退回、补偿或追回因游戏输掉的资金。",
+      "include_when": "目标是损失退款/追回，不只是抱怨输钱。",
+      "exclude_when": "一般结果公平投诉或已中奖未入账。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "game_result_fairness"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "把我输掉的 ₱15k 还给我。",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "给的全是 dead spin（未中奖旋转），你这个混账！",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "game_result_fairness"
+        }
+      ]
+    },
+    {
+      "id": "gambling_harm_support",
+      "name": "赌博伤害或停止游戏求助",
+      "definition": "客户披露赌博造成债务、生活/心理危机或表达需要停止/求助。",
+      "include_when": "伤害或危机求助是当前目标。",
+      "exclude_when": "普通输钱、账户关闭操作或结果投诉。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "game_result_fairness"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "我因为赌博瘦得皮包骨了。我甚至没有足够的钱吃饭，因为每天都在想着该怎么还债。",
+          "background_zh": null,
+          "history_zh": []
+        },
+        {
+          "text_zh": "我想死。我在家里的厕所里哭，真的很痛苦。",
+          "background_zh": null,
+          "history_zh": [
+            {
+              "role": "customer",
+              "text": "我因为赌博瘦得皮包骨了。我甚至没有足够的钱吃饭，因为每天都在想着该怎么还债。"
+            }
+          ]
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "给的全是 dead spin（未中奖旋转），你这个混账！",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "game_result_fairness"
+        }
+      ]
+    },
+    {
+      "id": "responsible_gambling",
+      "name": "负责任游戏或限额信息",
+      "definition": "客户询问负责任游戏、自我限制或如何设置游戏限额。",
+      "include_when": "目标是规则/设置方法。",
+      "exclude_when": "明确账户停用或严重伤害求助。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "account_closure_self_exclusion",
+        "technical_game_issue"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "什么是负责任游戏？",
+          "background_zh": null,
+          "history_zh": []
+        },
+        {
+          "text_zh": "我该如何设置游戏限制？",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "请把我的账户封禁，你们这些混蛋！",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "account_closure_self_exclusion"
+        }
+      ]
+    },
+    {
+      "id": "balance_discrepancy",
+      "name": "余额差异或游戏资金异常",
+      "definition": "客户报告已显示/持有的账户或游戏资金出现减少、丢失或数值差异，当前没有更明确充值、提现或本人应得奖金未到主线。",
+      "include_when": "当前明确描述原有余额/资金异常；前文奖金话题本身不证明当前丢失资金就是同一笔奖金；缺办理参数仍保留余额类。",
+      "exclude_when": "当前款项能可靠回指本人应得奖金/派彩未到时走payout；明确充值/提现异常、普通输钱或无可定类资金目标。",
+      "context_rules": "依据当前明确诉求优先政策和已采纳四组边界；历史只建立可靠共指。否定/改口/引用按有效语义处理；客户主张与客服猜测、后台已核验事实分开。",
+      "confusable_intent_ids": [
+        "deposit_support",
+        "game_payout_not_credited",
+        "fallback"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "我玩游戏时余额不见了。",
+          "background_zh": null,
+          "history_zh": []
+        },
+        {
+          "text_zh": "Mahjong Ways 3，425 比索。",
+          "background_zh": null,
+          "history_zh": [
+            {
+              "role": "customer",
+              "text": "余额里的钱不见了。"
+            },
+            {
+              "role": "assistant",
+              "text": "我们理解看到余额缺失会令人担忧。别担心，我们愿意协助解决。为了准确检查，请提供以下信息：\n* 游戏名称\n* 唯一投注 ID／游戏代码\n* 余额差额的具体金额\n* 该局的日期和时间戳\n如果你近期切换过游戏，看到余额为 ₱0，资金可能仍留在上一局。请先尝试以下步骤：\n1. 返回你刚才玩的那款游戏。\n2. 使用游戏中的“返回”或“退出游戏”按钮正常结束游戏。\n3. 返回主大厅。\n4. 刷新钱包余额。\n如果尝试后仍未解决，请提供以上信息，以便进一步调查。"
+            }
+          ]
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "我的存款已经扣款，但账户里没有显示。我该怎么办？",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "deposit_support"
+        }
+      ]
+    },
+    {
+      "id": "transaction_history",
+      "name": "交易或投注历史记录查询",
+      "definition": "客户请求查看、核对交易、投注、聊天或历史记录本身，包括记录重复、遗漏、顺序或展示异常。",
+      "include_when": "目标为交易/投注历史记录或其展示质量核对；记录重复显示仍属于记录问题，不推断实际重复扣款。",
+      "exclude_when": "明确实际扣款、余额或奖金到账异常；体育赛果证据；客服服务投诉。",
+      "context_rules": "按decision_policy.v4.md使用当前发言及此前必要历史；记录展示重复、遗漏、顺序等先归记录核对；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "sports_score_evidence"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "我能不能查一下从我在这里第一次玩到现在，总共存了多少钱？",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "我想要一份这场篮球比赛的实时结束时间和比分记录。",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "sports_score_evidence"
+        }
+      ]
+    },
+    {
+      "id": "password_reset",
+      "name": "密码或钱包PIN重置/查询",
+      "definition": "客户询问、重置或核对登录密码、钱包PIN。",
+      "include_when": "密码/PIN是当前目标。",
+      "exclude_when": "OTP、KYC或提现一般失败。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "withdrawal_otp_issue",
+        "account_login"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "我忘记密码了。该怎么重置？",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "我怎么能提现？你们这些混蛋都没给我验证码。",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "withdrawal_otp_issue"
+        }
+      ]
+    },
+    {
+      "id": "account_registration",
+      "name": "账户注册或注册资格咨询",
+      "definition": "客户询问首次注册流程、注册资格、注册表单号码可用性/填写规则；当前直接求助为开户条件或步骤。",
+      "include_when": "首次注册怎么做/是否可注册/什么号码能注册；新注册填写号码不自动视为已有账号改绑。",
+      "exclude_when": "当前具体OTP收取/提交/有效性问题，即使在注册流程也走OTP；已有账号资料改绑；已有账号登录/访问问题。",
+      "context_rules": "依据当前明确诉求优先政策和已采纳四组边界；历史只建立可靠共指。否定/改口/引用按有效语义处理；客户主张与客服猜测、后台已核验事实分开。",
+      "confusable_intent_ids": [
+        "account_login",
+        "account_policy_information",
+        "withdrawal_otp_issue",
+        "account_profile_update"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "如何注册 BingoPlus 账户？",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "我登录不了😡",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "account_login"
+        }
+      ]
+    },
+    {
+      "id": "contact_preferences",
+      "name": "联系偏好、屏蔽或取消联系",
+      "definition": "客户要求对本人联系权限或偏好进行屏蔽、停止联系或修改。",
+      "include_when": "目标是本人联系权限/偏好，或仅对本人屏蔽某号码/联系人。",
+      "exclude_when": "账户关闭或客服转人工；举报第三方号码并要求平台对所有人实施封禁等全局治理请求。未配置此类治理意图时使用fallback。",
+      "context_rules": "按decision_policy.v4.md使用当前发言及此前必要历史；个人屏蔽与第三方全局举报分开；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "account_closure_self_exclusion"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "你们别再联系我了，真烦人。",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "请把我的账户封禁，你们这些混蛋！",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "account_closure_self_exclusion"
+        }
+      ]
+    },
+    {
+      "id": "app_access_help",
+      "name": "应用下载或访问帮助",
+      "definition": "客户询问应用下载、安装或进入应用。",
+      "include_when": "目标是应用获取/访问。",
+      "exclude_when": "登录故障或游戏技术故障。",
+      "context_rules": "按decision_policy.v1.md使用当前发言及此前必要历史；不得使用目标后回复。",
+      "confusable_intent_ids": [
+        "account_login"
+      ],
+      "is_fallback": false,
+      "positive_examples": [
+        {
+          "text_zh": "我该下载哪种平台？",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "我登录不了😡",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "account_login"
+        }
+      ]
+    },
+    {
+      "id": "fallback",
+      "name": "兜底：无明确唯一可判业务诉求",
+      "definition": "依据模型实际可见资料，无法确定唯一已配置业务主诉求时使用，包括无目标辱骂/社交、范围外、关键对象或目标不足、多目标无主次或关键语义不确定。",
+      "include_when": "需要判断类别的目标/对象缺失或存在不能消解的竞争目标；不使用隐蔽背景、未来回复或客服猜测补成唯一类别。",
+      "exclude_when": "具体业务投诉即使带情绪仍优先业务；缺金额/流水号等办理参数、技术错误或单纯低confidence不作为业务兜底理由。",
+      "context_rules": "依据当前明确诉求优先政策和已采纳边界；游戏资料入口归game_play_help，交易记录展示异常归transaction_history，第三方号码全局封禁举报因未配置治理类归fallback；历史只建立可靠共指。否定/改口/引用按有效语义处理；客户主张与客服猜测、后台已核验事实分开。",
+      "confusable_intent_ids": [
+        "human_support_request",
+        "platform_feedback_or_complaint",
+        "game_result_fairness",
+        "cashback_not_received",
+        "balance_discrepancy"
+      ],
+      "is_fallback": true,
+      "positive_examples": [
+        {
+          "text_zh": "你们这群骗子真可恶。",
+          "background_zh": null,
+          "history_zh": []
+        },
+        {
+          "text_zh": "怎么办？",
+          "background_zh": null,
+          "history_zh": []
+        }
+      ],
+      "negative_examples": [
+        {
+          "text_zh": "请转接人工客服。",
+          "background_zh": null,
+          "history_zh": [],
+          "expected_intent_id": "human_support_request"
+        }
+      ]
+    }
+  ]
+}

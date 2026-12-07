@@ -1,0 +1,16 @@
+node_modules
+**/node_modules
+dist
+**/dist
+release
+output
+runtime
+docs
+tests
+port
+*.tsbuildinfo
+*.log
+.git
+.gitignore
+docker-compose*.yml
+deploy/docker/dist

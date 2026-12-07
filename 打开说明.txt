@@ -1,0 +1,18 @@
+当前工作台使用唯一入口：http://127.0.0.1:10231/
+需要 Node.js 22 和本机服务；不再支持双击HTML作为独立应用。
+
+首次安装：npm ci
+完整测试：npm test
+构建前端：npm run build
+构建后端：npm run build:server
+启动：npm run start:local -- --port 10231
+
+真实Jev：在服务端设置 JEV_API_KEY_FILE 或 JEV_API_KEY，启动参数增加 --allow-live。
+不要将密钥写进源码、浏览器配置或交付包。
+
+登录仍是非空账号密码的演示入口，不提供身份认证。
+SQLite保存配置和记录；服务端保存失败会提示未同步，不能理解为已保存。
+接口由服务端API配置，见 docs/ADAPTER_STANDARD_V1.md。
+SQL/API/RAG测试返回分别为1/2/3；测试结果不代表真实业务数据。
+数据连接和模型连接测试尚未接入，页面不会验证外部连通性。
+原型对照和模块能力见 docs/PROTOTYPE_ACCEPTANCE.md。

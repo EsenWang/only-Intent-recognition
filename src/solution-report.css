@@ -1,0 +1,39 @@
+.solution-report { min-width: 0; }
+.solution-report .report-scroll { max-width: 100%; overflow: auto; margin: 16px 0; }
+.solution-report .report-scroll:focus-visible { outline: 2px solid #574e4f; outline-offset: 3px; }
+.solution-report table { border-collapse: collapse; min-width: 100%; font-size: 13px; }
+.solution-report th, .solution-report td { padding: 8px 12px; border: 1px solid #e1e1e1; text-align: left; white-space: nowrap; }
+.solution-report th { background: #f5f5f5; font-weight: 600; }
+.solution-report caption { text-align: left; padding: 8px 0; }
+.native-report-chart { margin: 16px 0; padding: 18px; border: 1px solid #e1e1e1; border-radius: 10px; background: white; }
+.native-report-chart figcaption { font-size: 15px; line-height: 1.6; font-weight: 600; color: #322e2f; }
+.solution-report .report-chart-viewport { margin: 12px 0; scrollbar-width: thin; scrollbar-color: #a8a8a8 #f5f5f5; }
+.report-chart-viewport svg { display: block; }
+.report-chart-viewport.is-compact { overflow-x: hidden; }
+.test-workspace .solution-report .report-chart-hint, .solution-report .report-chart-hint { margin: 10px 0 0; font-size: 12px; line-height: 1.6; color: #716d6d; }
+.report-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; font-size: 12px; }
+.report-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.report-legend i { width: 10px; height: 10px; border-radius: 2px; }
+.report-chart-data summary { cursor: pointer; color: #574e4f; }
+.solution-report .report-code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; padding: 12px; background: #f5f5f5; }
+@media (max-width: 600px) {
+  .native-report-chart { padding: 12px; }
+  .native-report-chart figcaption { font-size: 14px; }
+}
+
+.solution-report h2, .solution-report h3, .solution-report h4 { margin: 18px 0 8px; color: #322e2f; font-weight: 650; line-height: 1.5; }
+.solution-report h2 { font-size: 18px; }
+.solution-report h3 { font-size: 16px; }
+.solution-report h4 { font-size: 14px; }
+.solution-report p { margin: 10px 0; font-size: 13px; line-height: 1.85; color: #423e3f; }
+.solution-report ul, .solution-report ol { margin: 10px 0; padding-left: 22px; font-size: 13px; line-height: 1.85; color: #423e3f; }
+.solution-report li { margin: 3px 0; }
+.solution-report blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid #d8d8d8; background: #f8f8f8; color: #595656; font-size: 13px; }
+.solution-report code { padding: 1px 5px; border-radius: 4px; background: #f1f1f1; font-size: 12px; }
+.solution-report hr { border: 0; border-top: 1px solid #e5e5e5; margin: 16px 0; }
+.solution-citations { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #e4e4e4; font-size: 11px; color: #6b6364; }
+.solution-citations > span { flex: 0 0 auto; color: #999796; letter-spacing: .04em; }
+.solution-citations ol { display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.solution-citations li { display: flex; align-items: baseline; gap: 6px; line-height: 1.5; }
+.solution-citations b { color: #c9161d; font-weight: 600; font-variant-numeric: tabular-nums; }
+.solution-citations code { padding: 0 4px; border-radius: 3px; background: #f2f1f1; color: #9a9796; font-size: 10px; }

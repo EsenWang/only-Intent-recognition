@@ -1,0 +1,22 @@
+node_modules
+dist/
+*.tsbuildinfo
+.vite/
+runtime/
+apps/server/intent-recognition/dist/
+.env
+.env.*
+!.env.example
+打开工作台.html
+output/
+.playwright-cli/
+release/
+
+# Local system files and editor backups
+.DS_Store
+*.bak
+*.bak-*
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.log

@@ -1,0 +1,44 @@
+.access-shell{min-height:100vh;margin:0!important;max-width:none!important;padding:0!important;background:radial-gradient(circle at 15% 10%,#efefef 0,#f8f8f8 38%,#f5f5f5 100%);display:grid;place-items:center}
+.login-card{width:min(420px,calc(100vw - 36px));padding:34px 36px 37px;background:#fff;border:1px solid #e4e4e4;border-radius:16px;box-shadow:0 20px 70px #c9161d20}
+.access-brand{display:flex;align-items:center;gap:10px;color:#3c3737;font-size:18px;letter-spacing:.2px}
+.access-brand-mark{width:34px;height:34px;flex:none;object-fit:contain;background:none;box-shadow:none}
+.login-heading{display:grid;grid-template-columns:39px minmax(0,1fr);column-gap:11px;align-items:center;margin:46px 0 29px}
+.access-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:10px;background:#eeeeee;color:#797172}
+.login-heading h1,.company-heading h1{font-size:23px;font-weight:600;letter-spacing:-.5px;color:#3a3536}
+.login-heading p{grid-column:2;color:#9c9c9c;font-size:11px;margin-top:5px}
+.login-card form label{display:block;color:#7f7a7b;font-size:11px;font-weight:500;margin-bottom:19px}
+.login-card form input{margin-top:8px;padding:12px;font-size:12px}
+.access-primary-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:27px;padding:12px 15px;border-radius:8px;background:#c9161d;color:#fff;font-size:12px;font-weight:550;box-shadow:0 5px 12px #c9161d1c}
+.access-primary-button:hover{background:#a8121a}
+.access-primary-button svg{margin-left:auto;color:#fff}
+.access-error{font-size:11px;color:#b4654f;line-height:1.7;margin-top:-5px}
+.company-shell{padding:35px 30px!important;display:block}
+.company-picker{width:min(1000px,100%);margin:0 auto;padding:30px 34px 28px;background:#fff;border:1px solid #e4e4e4;border-radius:16px;box-shadow:0 20px 70px #c9161d18}
+.company-picker-top{display:flex;align-items:center;justify-content:space-between}
+.access-logout{display:flex;align-items:center;gap:6px;padding:7px 9px;color:#939393;font-size:10px;border-radius:6px}
+.access-logout:hover{background:#f2f2f2;color:#665e5f}
+.company-heading{display:flex;justify-content:space-between;align-items:flex-end;margin:55px 0 25px}
+.company-heading>div{display:grid;grid-template-columns:39px minmax(0,1fr);column-gap:11px;align-items:center}
+.company-heading p{grid-column:2;color:#9c9c9c;font-size:11px;margin-top:6px}
+.company-count{color:#9c9c9c;font-size:10px}
+.company-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.company-card{position:relative;min-width:0;min-height:122px;text-align:left;border:1px solid #e5e5e5;border-radius:11px;background:#fff;color:#605b5b;transition:border-color .18s,box-shadow .18s,transform .18s}
+.company-enter{display:flex;align-items:center;gap:14px;width:100%;min-height:120px;height:100%;padding:19px 19px 36px;text-align:left;border-radius:11px;color:inherit}
+.company-enter:focus-visible,.company-add-card:focus-visible,.company-delete:focus-visible{outline:3px solid #f0a5aa;outline-offset:3px}
+.company-delete{position:absolute;bottom:10px;right:13px;display:grid;place-items:center;padding:6px;color:#acacac;border-radius:5px}
+.company-delete:hover{color:#b6685d;background:#fbefeb}
+.company-add-card{min-height:122px;border:1px dashed #c5c5c5;border-radius:11px;background:#f7f7f7;color:#828282;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;transition:background .18s,border-color .18s,transform .18s}
+.company-add-card:hover{background:#f0f0f0;border-color:#939393;transform:translateY(-2px)}
+.company-add-card>span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#e7e7e7;color:#797071}
+.company-add-card strong{font-size:13px;font-weight:550}
+.company-card:hover,.company-card.selected{border-color:#a4a4a4;box-shadow:0 8px 25px #1c1c1c0e;transform:translateY(-2px)}
+.company-logo{display:grid;place-items:center;width:45px;height:45px;border-radius:11px;flex:0 0 auto}.company-logo.teal{background:#ededed;color:#7a7071}.company-logo.blue{background:#e9f1fb;color:#7094bd}.company-logo.gold{background:#f8f1df;color:#b59c5a}.company-logo.purple{background:#f0ecf8;color:#9780b2}
+.company-card-copy{display:flex;flex-direction:column;min-width:0;gap:4px}.company-card-copy strong{font-size:14px;font-weight:550;color:#595152}.company-card-copy small{font-size:10px;color:#979797}.company-card-copy em{font-size:10px;line-height:1.7;color:#a6a6a6;font-style:normal;overflow-wrap:anywhere}
+.company-card-arrow{margin-left:auto;color:#b0b0b0;flex:0 0 auto}.company-card:hover .company-card-arrow{color:#6e6566;transform:translateX(2px)}
+.company-selected{position:absolute;top:11px;right:12px;display:flex;align-items:center;gap:3px;color:#838383;font-size:9px}
+.company-footer{display:flex;align-items:center;gap:6px;margin-top:24px;color:#a8a8a8;font-size:10px}
+.company-topbar-button{display:flex;align-items:center;gap:7px;color:#8c8c8c;font-size:10px;padding:5px 7px;border-radius:6px}
+.company-topbar-button:hover{background:#f1f1f1;color:#665e5f}
+.company-topbar-button>span{width:6px;height:6px;background:#909090;border-radius:50%}
+.company-topbar-button small{color:#a6a6a6;font-size:9px;margin-left:4px}
+@media(max-width:650px){.company-shell{padding:20px 16px!important}.company-picker{padding:23px 18px}.company-picker-top .access-brand{font-size:16px}.company-picker-top .access-brand-mark{width:33px;height:33px}.company-heading{margin-top:38px}.company-grid{grid-template-columns:1fr}.company-card-copy em{font-size:9px}}
